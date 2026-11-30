@@ -19,8 +19,10 @@ export interface Expense {
 
 export type ExpenseInput = Omit<Expense, "id">;
 
-export function isValidDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+export function isValidDate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   return (
@@ -31,12 +33,16 @@ export function isValidDate(value: string): boolean {
 }
 
 export function validateExpense(expense: ExpenseInput): boolean {
+  if (!expense || typeof expense !== "object") return false;
+
   return (
+    typeof expense.title === "string" &&
     expense.title.trim().length > 0 &&
+    typeof expense.amount === "number" &&
     Number.isFinite(expense.amount) &&
     expense.amount > 0 &&
-    CATEGORIES.includes(expense.category) &&
-    typeof expense.date === "string" &&
+    typeof expense.category === "string" &&
+    CATEGORIES.some((category) => category === expense.category) &&
     isValidDate(expense.date)
   );
 }

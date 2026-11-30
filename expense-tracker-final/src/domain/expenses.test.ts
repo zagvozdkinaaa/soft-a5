@@ -3,6 +3,7 @@ import {
   calculateSummary,
   createExpense,
   filterExpenses,
+  isValidDate,
   validateExpense,
   type Expense,
   type ExpenseInput
@@ -29,10 +30,12 @@ describe("expense domain", () => {
   });
 
   it("rejects invalid titles", () => {
+    expect(validateExpense({ ...validInput, title: "" })).toBe(false);
     expect(validateExpense({ ...validInput, title: "   " })).toBe(false);
   });
 
   it("rejects non-positive, infinite, and NaN amounts", () => {
+    expect(validateExpense({ ...validInput, amount: 0.01 })).toBe(true);
     expect(validateExpense({ ...validInput, amount: 0 })).toBe(false);
     expect(validateExpense({ ...validInput, amount: -1 })).toBe(false);
     expect(validateExpense({ ...validInput, amount: Infinity })).toBe(false);
@@ -44,6 +47,12 @@ describe("expense domain", () => {
     expect(validateExpense({ ...validInput, date: "" })).toBe(false);
     expect(validateExpense({ ...validInput, date: "2026-02-30" })).toBe(false);
     expect(validateExpense({ ...validInput, date: "23/11/2026" })).toBe(false);
+  });
+
+  it("returns false for malformed runtime input instead of throwing", () => {
+    expect(validateExpense(null as unknown as ExpenseInput)).toBe(false);
+    expect(validateExpense({ ...validInput, title: null as unknown as string })).toBe(false);
+    expect(isValidDate(null)).toBe(false);
   });
 
   it("throws when createExpense receives invalid input", () => {
